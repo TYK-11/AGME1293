@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Industrial Safety Pre-Class Activity</title>
+<style>
+:root { --bg:#f6f8fb; --card:#ffffff; --text:#172033; --muted:#64748b; --primary:#2563eb; --primary2:#1d4ed8; --ok:#15803d; --bad:#b91c1c; --warn:#f97316; --line:#e2e8f0; }
+* { box-sizing:border-box; }
+body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:linear-gradient(180deg,#eaf2ff, var(--bg) 260px); color:var(--text); }
+.app { max-width:760px; margin:0 auto; min-height:100vh; padding:16px; }
+.hero { padding:22px 4px 16px; }
+.badge { display:inline-block; background:#dbeafe; color:#1e40af; padding:7px 11px; border-radius:999px; font-weight:700; font-size:13px; }
+h1 { margin:14px 0 8px; font-size:28px; line-height:1.12; }
+.hero p { margin:6px 0; color:#475569; line-height:1.45; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:0 12px 30px rgba(15,23,42,.08); padding:18px; margin:12px 0; }
+.progress-wrap { position:sticky; top:0; z-index:3; background:rgba(246,248,251,.94); backdrop-filter: blur(10px); padding:10px 0; }
+.progress-meta { display:flex; justify-content:space-between; gap:12px; font-size:13px; color:var(--muted); margin-bottom:8px; }
+.progress { height:12px; background:#e5e7eb; border-radius:999px; overflow:hidden; }
+.bar { height:100%; width:0%; background:linear-gradient(90deg,var(--primary),#06b6d4); transition:.25s; }
+.topic { color:var(--primary2); font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+.qnum { color:var(--muted); font-size:14px; margin-top:4px; }
+.question { font-size:20px; font-weight:800; line-height:1.3; margin:13px 0; }
+.options { display:grid; gap:10px; margin-top:14px; }
+button.option, .match-row select { width:100%; border:1px solid var(--line); background:#f8fafc; padding:14px; border-radius:16px; text-align:left; font-size:16px; color:var(--text); }
+button.option:active { transform:scale(.99); }
+button.option.selected { border-color:var(--primary); background:#eff6ff; }
+button.option.correct { border-color:#86efac; background:#dcfce7; }
+button.option.incorrect { border-color:#fecaca; background:#fee2e2; }
+.match-row { display:grid; gap:8px; margin:12px 0; padding:12px; border:1px solid var(--line); border-radius:16px; background:#f8fafc; }
+.match-left { font-weight:800; }
+.figure { margin:12px 0; border-radius:18px; overflow:hidden; }
+.feedback { min-height:30px; font-weight:800; margin-top:14px; }
+.feedback.ok { color:var(--ok); } .feedback.bad { color:var(--bad); }
+.controls { display:flex; gap:10px; margin-top:16px; }
+.controls button, .start, .restart { border:0; border-radius:16px; padding:14px 16px; font-weight:800; font-size:16px; cursor:pointer; }
+.primary { background:var(--primary); color:white; flex:1; }
+.secondary { background:#e2e8f0; color:#0f172a; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.result { text-align:center; padding:24px 12px; }
+.score { font-size:54px; font-weight:900; color:var(--primary2); margin:10px 0; }
+.small { color:var(--muted); font-size:13px; }
+.hidden { display:none; }
+.footer { text-align:center; color:#64748b; font-size:12px; padding:20px 0; }
+@media (max-width:420px) { h1 { font-size:24px; } .question { font-size:18px; } .card { padding:15px; border-radius:18px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="intro" class="hero">
+    <span class="badge">AGME1293 Workshop Technology</span>
+    <h1>Industrial Safety: Pre-Class Learning Activity</h1>
+    <p>Scan, answer, and check your readiness before class. You may try again after the lecture for revision.</p>
+    <p class="small">No login. No names, IDs, marks, or responses are stored.</p>
+    <div class="card">
+      <strong>How it works</strong>
+      <p>Answer each question. After submitting, you will only see whether your answer is correct or incorrect. Your final score is for self-assessment only.</p>
+      <button class="start primary" onclick="startQuiz()">Start Activity</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="progressText">Question 1</span><span id="scoreText">Score: 0</span></div>
+      <div class="progress"><div id="bar" class="bar"></div></div>
+    </div>
+    <div class="card" id="questionCard"></div>
+  </section>
+
+  <section id="result" class="card result hidden"></section>
+  <div class="footer">Prepared for mobile pre-class and revision use. Static HTML only.</div>
+</div>
+<script>
+const questions = [{"type": "mcq", "topic": "Objectives / Industrial Safety Overview", "q": "Which learning outcome is included in this chapter?", "options": ["Design a workshop building layout", "Identify common workshop hazards", "Calculate machine cutting speed", "Prepare a production cost estimate"], "id": 1, "answer": "Identify common workshop hazards"}, {"type": "matching", "topic": "Safety Factors", "q": "Match each safety factor with the most suitable example.", "pairs": [["Working attitude", "Avoid horseplay and stay serious during workshop tasks"], ["Self-safety", "Wear appropriate PPE before entering the workshop"], ["Working procedures", "Follow the correct steps before operating a machine"], ["Tidiness and Cleanliness", "Keep aisles and the floor clear"]], "id": 2, "answer": [["Working attitude", "Avoid horseplay and stay serious during workshop tasks"], ["Self-safety", "Wear appropriate PPE before entering the workshop"], ["Working procedures", "Follow the correct steps before operating a machine"], ["Tidiness and Cleanliness", "Keep aisles and the floor clear"]]}, {"type": "mcq", "topic": "Grinding Dust", "q": "Grinding dust should not be inhaled because it contains:", "options": ["only harmless air particles", "extremely fine metal and abrasive wheel particles", "water vapour only", "plastic fibres only"], "id": 3, "answer": "extremely fine metal and abrasive wheel particles"}, {"type": "tf", "topic": "Grinding Dust", "q": "A vacuum dust collector or respirator may be needed when grinding dust is produced.", "id": 4, "options": ["True", "False"], "answer": "True"}, {"type": "mcq", "topic": "Hazardous Fumes", "q": "Which activity requires adequate ventilation because toxic fumes may be released?", "options": ["Welding, burning, or heat treating", "Writing a workshop report", "Measuring a ruler length", "Using a calculator"], "id": 5, "answer": "Welding, burning, or heat treating"}, {"type": "mcq", "topic": "Chemicals", "q": "Which pair is listed as examples of workshop chemicals?", "options": ["Lubricating oils and coolants", "Sandals and neckties", "Fire triangle and oxygen", "Gears and rollers"], "id": 6, "answer": "Lubricating oils and coolants"}, {"type": "mcq", "topic": "Material Safety Data Sheets", "q": "What is the main purpose of an MSDS?", "options": ["To record attendance", "To describe chemical/material properties and safety information", "To calculate final marks", "To list workshop timetable only"], "id": 7, "answer": "To describe chemical/material properties and safety information"}, {"type": "image", "topic": "Eye Protection", "q": "Look at the icon. Which PPE is most suitable for protecting against flying metal chips?", "image": "eye", "options": ["Safety glasses / goggles", "Sandals", "Cotton gloves near moving machinery", "Necktie"], "id": 8, "answer": "Safety glasses / goggles"}, {"type": "mcq", "topic": "Foot Protection", "q": "Why are sandals not suitable in the workshop?", "options": ["They expose the foot to hot chips and hazards", "They are too heavy", "They prevent hearing protection", "They reduce electrical voltage"], "id": 9, "answer": "They expose the foot to hot chips and hazards"}, {"type": "mcq", "topic": "Ear Protection", "q": "Noise is considered an industrial hazard if it is continuously above:", "options": ["35 dB", "60 dB", "85 dB", "200 dB"], "id": 10, "answer": "85 dB"}, {"type": "tf", "topic": "Clothing, Hair, Jewelry", "q": "Long hair should be tied back and wristwatches/rings should be removed before operating machine tools.", "id": 11, "options": ["True", "False"], "answer": "True"}, {"type": "mcq", "topic": "Clothing, Hair, Jewelry", "q": "Which clothing practice is safest around machine tools?", "options": ["Wear loose hanging clothing", "Keep shirt tucked in and avoid neckties", "Wear fuzzy sweaters", "Keep long sleeves loose near rotating parts"], "id": 12, "answer": "Keep shirt tucked in and avoid neckties"}, {"type": "mcq", "topic": "Hand Protection", "q": "What should be used to remove chips from a machine?", "options": ["Bare hands", "A brush", "A necktie", "Compressed air on skin"], "id": 13, "answer": "A brush"}, {"type": "tf", "topic": "Hand Protection", "q": "Gloves should be worn around moving machinery because they always improve safety.", "id": 14, "options": ["True", "False"], "answer": "False"}, {"type": "scenario", "topic": "Lifting", "q": "A student needs to move a large heavy object. What is the safest action?", "options": ["Lift it alone quickly", "Ask for help or use a hoist/forklift", "Drag it with one hand", "Ignore the back posture because the task is short"], "id": 15, "answer": "Ask for help or use a hoist/forklift"}, {"type": "tf", "topic": "Scuffling, Horseplay and Injuries", "q": "Practical jokes, yelling, and whistling are acceptable in the workshop if no machine is running.", "id": 16, "options": ["True", "False"], "answer": "False"}, {"type": "mcq", "topic": "Scuffling, Horseplay and Injuries", "q": "What should be done when an injury occurs in the workshop?", "options": ["Report it immediately to the lecturer or technician", "Wait until the end of semester", "Hide the injury", "Ask another student to continue the machine operation"], "id": 17, "answer": "Report it immediately to the lecturer or technician"}, {"type": "scenario", "topic": "Compressed Air", "q": "A student wants to blow chips off their clothing using compressed air. What is the correct response?", "options": ["Allow it if the air pressure is low", "Do not do it because compressed air can be dirty and hazardous", "Use compressed air near the ear only", "Hold the nozzle closer to the skin"], "id": 18, "answer": "Do not do it because compressed air can be dirty and hazardous"}, {"type": "mcq", "topic": "Housekeeping", "q": "Which is a good housekeeping practice?", "options": ["Keep exits clear", "Leave oils on the floor", "Store tools in the aisle", "Carry long objects vertically near light fixtures"], "id": 19, "answer": "Keep exits clear"}, {"type": "scenario", "topic": "Carrying Objects", "q": "A material is longer than 6 feet / about 1.8 m. How should it be carried?", "options": ["Horizontally and carefully", "Vertically without checking surroundings", "Over the shoulder while running", "Alone even if it is heavy"], "id": 20, "answer": "Horizontally and carefully"}, {"type": "image", "topic": "Machine Hazards", "q": "The diagram shows rollers, chains, gears, and belts. What general hazard category do these belong to?", "image": "machine", "options": ["Mechanical hazards", "Chemical hazards", "Housekeeping only", "MSDS hazards"], "id": 21, "answer": "Mechanical hazards"}, {"type": "matching", "topic": "Machine Hazards", "q": "Match the mechanical hazard with the correct example.", "pairs": [["Spinning rollers", "Two rotating cylinders that may create a nip point"], ["Rotating chains and sprockets", "Chain drive transmission parts"], ["Turning gears", "Meshing toothed wheels"], ["Rotating belts", "Moving belt and pulley system"]], "id": 22, "answer": [["Spinning rollers", "Two rotating cylinders that may create a nip point"], ["Rotating chains and sprockets", "Chain drive transmission parts"], ["Turning gears", "Meshing toothed wheels"], ["Rotating belts", "Moving belt and pulley system"]]}, {"type": "mcq", "topic": "Electrical Hazards", "q": "Which of the following is listed as a type of electrical hazard?", "options": ["Electric shock", "Safety shoes", "MSDS", "Fire triangle"], "id": 23, "answer": "Electric shock"}, {"type": "scenario", "topic": "Electrical Shock", "q": "A student is about to work on electrical equipment without checking whether the power has been shut off. What hazard may occur?", "options": ["Electrical shock", "Improved housekeeping", "Reduced workshop noise", "Better machine guarding"], "id": 24, "answer": "Electrical shock"}, {"type": "image", "topic": "Fire Triangle", "q": "Which three elements form the fire triangle shown?", "image": "fire", "options": ["Oxygen, heat, and fuel", "Water, sand, and air", "Metal, oil, and coolant", "Noise, dust, and chips"], "id": 25, "answer": "Oxygen, heat, and fuel"}, {"type": "mcq", "topic": "Fire Extinguisher Operation", "q": "A fire extinguisher can stop a fire by:", "options": ["cooling fuel, removing oxygen, or stopping the chemical reaction", "adding more fuel", "increasing ignition temperature only", "making the room darker"], "id": 26, "answer": "cooling fuel, removing oxygen, or stopping the chemical reaction"}, {"type": "mcq", "topic": "Classes of Fire and Extinguishers", "q": "NFPA stands for:", "options": ["National Fire Protection Association", "National Factory Practice Agency", "New Fire Prevention Act", "Normal Fire Product Approval"], "id": 27, "answer": "National Fire Protection Association"}];
+let current = 0;
+let score = 0;
+let selected = null;
+let checked = false;
+
+function iconSVG(kind){
+  const common = 'viewBox="0 0 320 190" role="img" aria-label="Question diagram"';
+  if(kind==='eye') return `<svg ${common}><rect x="8" y="8" width="304" height="174" rx="24" fill="#f7fbff" stroke="#d0e4ff"/><path d="M45 95c35-48 195-48 230 0-35 48-195 48-230 0Z" fill="#e9f2ff" stroke="#2563eb" stroke-width="5"/><circle cx="160" cy="95" r="40" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="5"/><circle cx="160" cy="95" r="17" fill="#1e3a8a"/><path d="M34 52h70M216 52h70" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/><text x="160" y="165" text-anchor="middle" font-size="18" fill="#334155">Eye protection</text></svg>`;
+  if(kind==='machine') return `<svg ${common}><rect x="8" y="8" width="304" height="174" rx="24" fill="#fffdf7" stroke="#fde68a"/><circle cx="85" cy="78" r="30" fill="#fef3c7" stroke="#d97706" stroke-width="6"/><circle cx="135" cy="78" r="30" fill="#fef3c7" stroke="#d97706" stroke-width="6"/><path d="M180 55h80M180 78h80M180 101h80" stroke="#92400e" stroke-width="10" stroke-linecap="round"/><path d="M78 135h170" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/><path d="M88 122l-18 13 18 13M238 122l18 13-18 13" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/><text x="160" y="170" text-anchor="middle" font-size="18" fill="#334155">Moving machine parts</text></svg>`;
+  if(kind==='fire') return `<svg ${common}><rect x="8" y="8" width="304" height="174" rx="24" fill="#fff7ed" stroke="#fed7aa"/><polygon points="160,32 55,158 265,158" fill="none" stroke="#ea580c" stroke-width="8" stroke-linejoin="round"/><text x="160" y="64" text-anchor="middle" font-size="20" font-weight="700" fill="#9a3412">HEAT</text><text x="91" y="148" text-anchor="middle" font-size="20" font-weight="700" fill="#9a3412">FUEL</text><text x="232" y="148" text-anchor="middle" font-size="20" font-weight="700" fill="#9a3412">OXYGEN</text><path d="M156 114c-25-24 10-36 2-69 37 33 60 67 27 91-15 11-45 7-55-11-7-12-1-25 12-35 0 15 5 22 14 24Z" fill="#fb923c" stroke="#c2410c" stroke-width="4"/></svg>`;
+  return '';
+}
+
+function startQuiz(){
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  current=0; score=0; selected=null; checked=false;
+  render();
+}
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+function render(){
+  checked=false; selected=null;
+  const q=questions[current];
+  document.getElementById('progressText').textContent = `Question ${current+1} of ${questions.length}`;
+  document.getElementById('scoreText').textContent = `Score: ${score}`;
+  document.getElementById('bar').style.width = `${(current)/questions.length*100}%`;
+  const card=document.getElementById('questionCard');
+  let fig = q.image ? `<div class="figure">${iconSVG(q.image)}</div>` : '';
+  let body='';
+  if(q.type==='matching'){
+    const right = shuffle(q.pairs.map(p=>p[1]));
+    body = `<div class="options">` + q.pairs.map((p,i)=>`<div class="match-row"><div class="match-left">${escapeHTML(p[0])}</div><select data-match="${i}"><option value="">Select matching example...</option>${right.map(r=>`<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('')}</select></div>`).join('') + `</div>`;
+  } else {
+    body = `<div class="options">${q.options.map(opt=>`<button class="option" onclick="choose(this, '${encodeURIComponent(opt)}')">${escapeHTML(opt)}</button>`).join('')}</div>`;
+  }
+  card.innerHTML = `<div class="topic">${escapeHTML(q.topic)}</div><div class="qnum">Question ${q.id}</div><div class="question">${escapeHTML(q.q)}</div>${fig}${body}<div id="feedback" class="feedback"></div><div class="controls"><button class="secondary" onclick="prevQ()" ${current===0?'disabled':''}>Back</button><button id="checkBtn" class="primary" onclick="checkAnswer()">Check Answer</button><button id="nextBtn" class="primary" onclick="nextQ()" disabled>${current===questions.length-1?'Finish':'Next'}</button></div>`;
+}
+function escapeHTML(s){ return String(s).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+function choose(btn, val){
+  if(checked) return;
+  selected = decodeURIComponent(val);
+  document.querySelectorAll('button.option').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function checkAnswer(){
+  if(checked) return;
+  const q=questions[current];
+  let correct=false;
+  if(q.type==='matching'){
+    const selects=[...document.querySelectorAll('select[data-match]')];
+    if(selects.some(s=>!s.value)) return showFeedback('Please complete all matches first.', false, true);
+    correct = selects.every((s,i)=>s.value === q.answer[i][1]);
+    selects.forEach((s,i)=>{ s.disabled=true; s.style.borderColor = s.value === q.answer[i][1] ? '#86efac' : '#fecaca'; });
+  } else {
+    if(!selected) return showFeedback('Please select an answer first.', false, true);
+    correct = selected === q.answer;
+    document.querySelectorAll('button.option').forEach(b=>{
+      b.disabled=true;
+      const txt=b.textContent.trim();
+      if(txt===q.answer) b.classList.add('correct');
+      if(txt===selected && !correct) b.classList.add('incorrect');
+    });
+  }
+  if(correct) score++;
+  checked=true;
+  showFeedback(correct ? 'Correct' : 'Incorrect', correct, false);
+  document.getElementById('scoreText').textContent = `Score: ${score}`;
+  document.getElementById('nextBtn').disabled=false;
+  document.getElementById('checkBtn').disabled=true;
+}
+function showFeedback(msg, ok, neutral){
+  const f=document.getElementById('feedback');
+  f.textContent=msg;
+  f.className='feedback ' + (neutral ? '' : (ok ? 'ok' : 'bad'));
+}
+function nextQ(){
+  if(current < questions.length-1){ current++; render(); } else finish();
+}
+function prevQ(){
+  if(current>0){ current--; render(); }
+}
+function finish(){
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('bar').style.width='100%';
+  const pct=Math.round(score/questions.length*100);
+  const msg = pct>=80 ? 'Good readiness for class.' : pct>=50 ? 'Some topics may need revision.' : 'Please review the lecture notes and try again.';
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('result').innerHTML = `<h2>Activity Completed</h2><div class="score">${score}/${questions.length}</div><p><strong>${pct}%</strong></p><p>${msg}</p><button class="restart primary" onclick="restart()">Try Again</button>`;
+}
+function restart(){
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('intro').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
